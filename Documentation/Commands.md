@@ -63,3 +63,38 @@ ls /
 pwd
 cat /harixos/settings.cfg
 ```
+
+
+OLED display (SSD1306)
+---------------------
+
+HarixOS supports 96x32 SSD1306-compatible I2C OLED displays.
+
+```text
+oled begin [address] [sda_gpio] [scl_gpio]
+oled status
+oled clear
+oled text <x> <y> <text>
+oled pixel <x> <y>
+oled line <x0> <y0> <x1> <y1>
+oled invert <on|off>
+```
+
+D1 mini default wiring: SDA D3/GPIO0, SCL D2/GPIO4, address 0x3C. The display is initialized by `oled begin`; it is not automatically enabled at boot.
+
+microSD storage (SPI)
+---------------------
+
+Use a FAT16/FAT32 card. On a D1 mini the default wiring is SCK D5/GPIO14, MISO D6/GPIO12, MOSI D7/GPIO13, CS D0/GPIO16. Power the module according to its voltage requirements.
+
+```text
+sd begin [cs_gpio]
+sd info
+sd ls [path]
+sd cat <path>
+sd write <path> <text>
+sd append <path> <text>
+sd rm <path>
+```
+
+The SD card has its own `sd` commands; it is not merged into the LittleFS root filesystem. The default chip-select pin is D0/GPIO16.
