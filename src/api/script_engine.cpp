@@ -297,14 +297,7 @@ void ScriptEngine::printHelp(Stream &output) {
   output.println(F("  umount [/sd]            Unmount card safely"));
   output.println(F("  Use ls/cat/write/append/cp/mv/rm with paths under /sd"));
   output.println();
-  output.println(F("Legacy SD status:"));
-  output.println(F("  sd begin [cs]             Mount card (default CS GPIO16/D0)"));
-  output.println(F("  sd info                   Card status"));
-  output.println(F("  sd ls [path]              List directory"));
-  output.println(F("  sd cat <path>             Read file"));
-  output.println(F("  sd write <path> <text>    Overwrite file"));
-  output.println(F("  sd append <path> <text>   Append to file"));
-  output.println(F("  sd rm <path>              Remove file"));
+  output.println(F("  sd info                  Show card mount status"));
   output.println();
   output.println(F("System:"));
   output.println(F("  delay <ms>              Sleep (ms)"));
