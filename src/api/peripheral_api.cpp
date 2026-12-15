@@ -2,8 +2,6 @@
 #include "../kernel/filesystem/filesystem.h"
 
 #include <Wire.h>
-#include <SPI.h>
-#include <SD.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 
@@ -20,7 +18,6 @@ constexpr uint8_t kDefaultSdCs = 16; // D0 on D1 mini
 
 Adafruit_SSD1306 display(kOledWidth, kOledHeight, &Wire, -1);
 bool oledReady = false;
-bool sdReady = false;
 uint8_t sdChipSelect = kDefaultSdCs;
 
 bool takeToken(String &input, String &token) {
@@ -46,11 +43,6 @@ bool parseNumber(const String &text, long minValue, long maxValue, long &value) 
   return end != text.c_str() && *end == '\0' && value >= minValue && value <= maxValue;
 }
 
-bool safeSdPath(const String &path) {
-  if (path.length() == 0 || path.length() > 96) return false;
-  if (path.indexOf("..") >= 0 || path.indexOf('\\') >= 0) return false;
-  return true;
-}
 
 ApiResult oledUnavailable() {
   return ApiResult(API_ERROR, "OLED is not initialized; use oled begin first");
@@ -174,7 +166,6 @@ ApiResult PeripheralAPI::sd(const String &rawArgs, Stream &output) {
     if (!harixos::mountSdFilesystem(mountPoint, static_cast<uint8_t>(cs)))
       return ApiResult(API_ERROR, "SD mount failed; check FAT16/FAT32 card, wiring, or existing mount");
     sdChipSelect = static_cast<uint8_t>(cs);
-    sdReady = true;
     output.printf("SD card mounted at %s (CS GPIO%u)\r\n",
                   mountPoint.c_str(), static_cast<unsigned>(sdChipSelect));
     return ApiResult(API_OK, "SD card mounted at " + mountPoint);
@@ -186,7 +177,6 @@ ApiResult PeripheralAPI::sd(const String &rawArgs, Stream &output) {
     if (takeToken(args, token)) mountPoint = token;
     if (!harixos::unmountSdFilesystem(mountPoint))
       return ApiResult(API_ERROR, "SD unmount failed; check mount path and mounted state");
-    sdReady = false;
     output.printf("SD card unmounted from %s\r\n", mountPoint.c_str());
     return ApiResult(API_OK, "SD card unmounted");
   }
