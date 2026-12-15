@@ -1928,10 +1928,10 @@ void executeCommand(const String &line) {
   } else if (command == F("calc")) {
     handleCalc(cmd);
   } else if (command == F("oled")) {
-    harixos::api::ApiResult result = harixos::api::PeripheralAPI::oled(line.substring(line.indexOf(' ') + 1), Serial);
+    harixos::api::ApiResult result = harixos::api::PeripheralAPI::oled(cmd.count > 1 ? line.substring(line.indexOf(' ') + 1) : String(), Serial);
     if (result.message.length()) Serial.println(result.message);
   } else if (command == F("sd")) {
-    harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd(line.substring(line.indexOf(' ') + 1), Serial);
+    harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd(cmd.count > 1 ? line.substring(line.indexOf(' ') + 1) : String(), Serial);
     if (result.message.length()) Serial.println(result.message);
   } else if (command == F("i2c")) {
     handleI2c(cmd);
