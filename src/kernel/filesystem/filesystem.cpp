@@ -38,6 +38,22 @@ String joinPath(const String &base, const String &child) {
   return trimPath(p + child);
 }
 
+bool ensureDirectory(FS &fs, const String &path) {
+  if (path.length() == 0 || path == "/") return true;
+  if (fs.exists(path)) {
+    File existing = fs.open(path, "r");
+    bool directory = existing && existing.isDirectory();
+    if (existing) existing.close();
+    return directory;
+  }
+  int slash = path.lastIndexOf('/');
+  if (slash > 0) {
+    String parent = path.substring(0, slash);
+    if (!ensureDirectory(fs, parent)) return false;
+  }
+  return fs.mkdir(path);
+}
+
 bool removeRecursive(FS &fs, const String &path) {
   File item = fs.open(path, "r");
   if (!item) return false;
@@ -125,7 +141,7 @@ bool makeDirectory(const String &path) {
   FS *fs = filesystemForPath(path, rel);
   if (sdMounted && trimPath(path) == sdMountPoint) return true;
   if (fs->exists(rel)) return isDirectory(path);
-  return fs->mkdir(rel);
+  return ensureDirectory(*fs, rel);
 }
 
 bool touch(const String &path) {
@@ -133,6 +149,7 @@ bool touch(const String &path) {
   FS *fs = filesystemForPath(path, rel);
   if (sdMounted && trimPath(path) == sdMountPoint) return false;
   if (fs->exists(rel)) return true;
+  if (!ensureDirectory(*fs, parentPath(rel))) return false;
   File f = fs->open(rel, "w");
   if (!f) return false;
   f.close();
@@ -143,6 +160,7 @@ bool writeText(const String &path, const String &content, bool append) {
   String rel;
   FS *fs = filesystemForPath(path, rel);
   if (sdMounted && trimPath(path) == sdMountPoint) return false;
+  if (!ensureDirectory(*fs, parentPath(rel))) return false;
   File f = fs->open(rel, append ? "a" : "w");
   if (!f) return false;
   size_t written = f.print(content);
