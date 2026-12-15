@@ -97,7 +97,7 @@ String fileName(const String &path) {
 bool mountSdFilesystem(const String &mountPoint, uint8_t chipSelect) {
   if (sdMounted) return false;
   String point = trimPath(mountPoint);
-  if (point == "/" || point == "/.") return false;
+  if (point == "/" || point == "/." || point.lastIndexOf('/') != 0) return false;
   SPI.begin();
   if (!SD.begin(chipSelect)) return false;
   sdMountPoint = point;
@@ -231,6 +231,7 @@ void listDirectory(const String &path, Print &out, bool recursive, uint8_t depth
   Dir dir = fs->openDir(rel);
   while (dir.next()) {
     String name = dir.fileName();
+    if (sdMounted && p == "/" && name == sdMountPoint.substring(1)) continue;
     String childRel = name.startsWith("/") ? name : joinPath(rel, name);
     File item = fs->open(childRel, "r");
     bool isDir = item && item.isDirectory();
