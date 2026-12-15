@@ -1940,9 +1940,13 @@ void executeCommand(const String &line) {
       if (result.message.length()) Serial.println(result.message);
     }
   } else if (command == F("umount") || command == F("unmount")) {
-    String mountPath = cmd.count > 1 ? cmd.tokens[1] : String("/sd");
-    harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd("umount " + mountPath, Serial);
-    if (result.message.length()) Serial.println(result.message);
+    String mountPath = cmd.count > 1 ? harixos::normalizePath(cmd.tokens[1]) : String("/sd");
+    if (currentWorkingDirectory == mountPath || currentWorkingDirectory.startsWith(mountPath + "/")) {
+      Serial.println(F("umount: change directory outside the mount point first"));
+    } else {
+      harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd("umount " + mountPath, Serial);
+      if (result.message.length()) Serial.println(result.message);
+    }
   } else if (command == F("sd")) {
     harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd(cmd.count > 1 ? line.substring(line.indexOf(' ') + 1) : String(), Serial);
     if (result.message.length()) Serial.println(result.message);
