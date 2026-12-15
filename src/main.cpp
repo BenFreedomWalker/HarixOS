@@ -26,6 +26,7 @@
 #include "utils/http/http_downloader.h"
 #include "api/app_manager.h"
 #include "api/script_engine.h"
+#include "api/peripheral_api.h"
 #include "kernel/scheduler/scheduler.h"
 #include "kernel/cpu_handler/cpu_handler.h"
 
@@ -1735,6 +1736,8 @@ void handleHelp(const TokenizedLine &cmd) {
     Serial.println(F("  time                 Show current time & sync options"));
     Serial.println(F("  schedule             Manage background tasks"));
     Serial.println(F("  update check         Check for system updates"));
+    Serial.println(F("  oled ...             Control SSD1306 OLED display"));
+    Serial.println(F("  sd ...               Mount and access microSD card"));
     Serial.println();
     Serial.println(F("Filesystem:"));
     Serial.println(F("  pwd                  Print current directory"));
@@ -1805,6 +1808,19 @@ void handleHelp(const TokenizedLine &cmd) {
     Serial.println(F("I2C commands:"));
     Serial.println(F("  i2c begin <sda_pin> <scl_pin>"));
     Serial.println(F("  i2c scan"));
+  } else if (topic == F("oled")) {
+    Serial.println(F("OLED commands:"));
+    Serial.println(F("  oled begin [addr] [sda] [scl]  Default: 0x3C, GPIO0/D3, GPIO4/D2"));
+    Serial.println(F("  oled clear"));
+    Serial.println(F("  oled text <x> <y> <text>"));
+    Serial.println(F("  oled pixel <x> <y>"));
+    Serial.println(F("  oled line <x0> <y0> <x1> <y1>"));
+    Serial.println(F("  oled invert <on|off>"));
+  } else if (topic == F("sd")) {
+    Serial.println(F("microSD commands (SPI, default CS GPIO16/D0):"));
+    Serial.println(F("  sd begin [cs] | sd info | sd ls [path]"));
+    Serial.println(F("  sd cat <path> | sd write <path> <text> | sd append <path> <text> | sd rm <path>"));
+    Serial.println(F("  D1 mini SPI: SCK D5, MISO D6, MOSI D7, CS D0"));
   } else if (topic == F("serve")) {
     Serial.println(F("Serve commands:"));
     Serial.println(F("  serve <file> [port]"));
@@ -1911,6 +1927,12 @@ void executeCommand(const String &line) {
     handleFs(cmd);
   } else if (command == F("calc")) {
     handleCalc(cmd);
+  } else if (command == F("oled")) {
+    harixos::api::ApiResult result = harixos::api::PeripheralAPI::oled(line.substring(line.indexOf(' ') + 1), Serial);
+    if (result.message.length()) Serial.println(result.message);
+  } else if (command == F("sd")) {
+    harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd(line.substring(line.indexOf(' ') + 1), Serial);
+    if (result.message.length()) Serial.println(result.message);
   } else if (command == F("i2c")) {
     handleI2c(cmd);
   } else if (command == F("cls") || command == F("clear")) {
