@@ -39,6 +39,7 @@ src/api/
   ├── gpio_api.h/cpp     # GPIO control
   ├── wifi_api.h/cpp     # WiFi networking
   ├── system_api.h/cpp   # System information and reboot
+  ├── peripheral_api.h/cpp # SSD1306 OLED and microSD storage
   ├── script_engine.h/cpp # .hx script interpreter
 ```
 
@@ -490,3 +491,41 @@ Planned API modules:
 ---
 
 See [Getting Started](./Getting-Started.md) for basic usage.
+
+
+---
+
+## OLED and microSD Peripheral API
+
+The peripheral API is exposed to both the shell and .hx scripts through the oled and sd commands.
+
+### SSD1306 OLED (96x32)
+
+On a D1 mini the default I2C pins are SDA D3/GPIO0 and SCL D2/GPIO4; default address is 0x3C.
+
+```text
+oled begin
+oled clear
+oled text 0 0 HarixOS
+oled pixel 10 10
+oled line 0 31 95 31
+oled invert on
+```
+
+The initialization command also accepts an address and GPIO overrides: oled begin 0x3C 0 4.
+
+### microSD (SPI)
+
+Default D1 mini wiring: SCK D5/GPIO14, MISO D6/GPIO12, MOSI D7/GPIO13, CS D0/GPIO16. Use a FAT16/FAT32 card.
+
+```text
+sd begin
+sd info
+sd ls /
+sd write /hello.txt Hello
+sd append /hello.txt World
+sd cat /hello.txt
+sd rm /hello.txt
+```
+
+SD storage is intentionally a separate namespace and does not redirect LittleFS operations.
