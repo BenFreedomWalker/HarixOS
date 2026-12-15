@@ -175,7 +175,7 @@ ApiResult PeripheralAPI::sd(const String &rawArgs, Stream &output) {
       return ApiResult(API_ERROR, "SD mount failed; check FAT16/FAT32 card, wiring, or existing mount");
     sdChipSelect = static_cast<uint8_t>(cs);
     sdReady = true;
-    output.printf("SD card mounted at %s (CS GPIO%u)\\r\\n",
+    output.printf("SD card mounted at %s (CS GPIO%u)\r\n",
                   mountPoint.c_str(), static_cast<unsigned>(sdChipSelect));
     return ApiResult(API_OK, "SD card mounted at " + mountPoint);
   }
@@ -187,12 +187,12 @@ ApiResult PeripheralAPI::sd(const String &rawArgs, Stream &output) {
     if (!harixos::unmountSdFilesystem(mountPoint))
       return ApiResult(API_ERROR, "SD unmount failed; check mount path and mounted state");
     sdReady = false;
-    output.printf("SD card unmounted from %s\\r\\n", mountPoint.c_str());
+    output.printf("SD card unmounted from %s\r\n", mountPoint.c_str());
     return ApiResult(API_OK, "SD card unmounted");
   }
 
   if (action == "status" || action == "info") {
-    output.printf("SD card: %s, mount: %s, CS GPIO%u\\r\\n",
+    output.printf("SD card: %s, mount: %s, CS GPIO%u\r\n",
                   harixos::isSdMounted() ? "mounted" : "not mounted",
                   harixos::sdMountPath().c_str(), static_cast<unsigned>(sdChipSelect));
     return ApiResult(API_OK, "SD status displayed");
