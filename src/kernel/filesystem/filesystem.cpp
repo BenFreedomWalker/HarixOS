@@ -184,6 +184,7 @@ bool copyFile(const String &sourcePath, const String &destinationPath) {
   FS *destinationFs = filesystemForPath(destinationPath, dst);
   File input = sourceFs->open(src, "r");
   if (!input || input.isDirectory()) { if (input) input.close(); return false; }
+  if (!ensureDirectory(*destinationFs, parentPath(dst))) { input.close(); return false; }
   File output = destinationFs->open(dst, "w");
   if (!output) { input.close(); return false; }
   while (input.available()) {
