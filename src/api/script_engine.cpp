@@ -192,6 +192,21 @@ ApiResult ScriptEngine::executeCommand(const String &command, Stream &output) {
     return handleSystemCommand(cmd.args, output);
   } else if (cmd.name == "oled") {
     return PeripheralAPI::oled(cmd.args, output);
+  } else if (cmd.name == "mount") {
+    String args = cmd.args;
+    int split = args.indexOf(' ');
+    String device = split < 0 ? args : args.substring(0, split);
+    String path = split < 0 ? "/sd" : args.substring(split + 1);
+    device.toLowerCase();
+    path.trim();
+    if (device != "sd") return ApiResult(API_INVALID_ARGUMENT, "Usage: mount sd [/sd]");
+    if (path.length() == 0) path = "/sd";
+    return PeripheralAPI::sd("mount " + path, output);
+  } else if (cmd.name == "umount" || cmd.name == "unmount") {
+    String path = cmd.args;
+    path.trim();
+    if (path.length() == 0) path = "/sd";
+    return PeripheralAPI::sd("umount " + path, output);
   } else if (cmd.name == "sd") {
     return PeripheralAPI::sd(cmd.args, output);
   } else if (cmd.name == "run") {
@@ -277,7 +292,12 @@ void ScriptEngine::printHelp(Stream &output) {
   output.println(F("  oled line <x0> <y0> <x1> <y1>  Draw line"));
   output.println(F("  oled invert <on|off>      Invert display"));
   output.println();
-  output.println(F("microSD (SPI, FAT16/FAT32):"));
+  output.println(F("Mounted storage (microSD, SPI, FAT16/FAT32):"));
+  output.println(F("  mount sd [/sd]          Mount card at a filesystem path"));
+  output.println(F("  umount [/sd]            Unmount card safely"));
+  output.println(F("  Use ls/cat/write/append/cp/mv/rm with paths under /sd"));
+  output.println();
+  output.println(F("Legacy SD status:"));
   output.println(F("  sd begin [cs]             Mount card (default CS GPIO16/D0)"));
   output.println(F("  sd info                   Card status"));
   output.println(F("  sd ls [path]              List directory"));
