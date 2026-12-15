@@ -2,6 +2,7 @@
 #include "gpio_api.h"
 #include "wifi_api.h"
 #include "system_api.h"
+#include "peripheral_api.h"
 #include "../kernel/filesystem/filesystem.h"
 
 namespace harixos {
@@ -189,6 +190,10 @@ ApiResult ScriptEngine::executeCommand(const String &command, Stream &output) {
     return handleDelayCommand(cmd.args, output);
   } else if (cmd.name == "system") {
     return handleSystemCommand(cmd.args, output);
+  } else if (cmd.name == "oled") {
+    return PeripheralAPI::oled(cmd.args, output);
+  } else if (cmd.name == "sd") {
+    return PeripheralAPI::sd(cmd.args, output);
   } else if (cmd.name == "run") {
     return handleRunCommand(cmd.args, output);
   } else if (cmd.name.startsWith("/") || cmd.name.endsWith(".hx")) {
@@ -263,6 +268,23 @@ void ScriptEngine::printHelp(Stream &output) {
   output.println(F("  wifi disconnect         Disconnect"));
   output.println(F("  wifi status             Show status"));
   output.println(F("  wifi ip                 Show IP info"));
+  output.println();
+  output.println(F("OLED display (SSD1306 96x32):"));
+  output.println(F("  oled begin [addr] [sda] [scl]  Initialize display (defaults: 0x3C, GPIO0, GPIO4)"));
+  output.println(F("  oled clear                 Clear display"));
+  output.println(F("  oled text <x> <y> <text>  Draw text"));
+  output.println(F("  oled pixel <x> <y>        Draw pixel"));
+  output.println(F("  oled line <x0> <y0> <x1> <y1>  Draw line"));
+  output.println(F("  oled invert <on|off>      Invert display"));
+  output.println();
+  output.println(F("microSD (SPI, FAT16/FAT32):"));
+  output.println(F("  sd begin [cs]             Mount card (default CS GPIO16/D0)"));
+  output.println(F("  sd info                   Card status"));
+  output.println(F("  sd ls [path]              List directory"));
+  output.println(F("  sd cat <path>             Read file"));
+  output.println(F("  sd write <path> <text>    Overwrite file"));
+  output.println(F("  sd append <path> <text>   Append to file"));
+  output.println(F("  sd rm <path>              Remove file"));
   output.println();
   output.println(F("System:"));
   output.println(F("  delay <ms>              Sleep (ms)"));
