@@ -138,8 +138,8 @@ HarixOS> run uninstall myapp
 ## Hardware expansion (D1 mini)
 
 - OLED: SSD1306 96x32, SDA D3/GPIO0, SCL D2/GPIO4, address 0x3C. Initialize with oled begin.
-- microSD: SPI SCK D5, MISO D6, MOSI D7, CS D0/GPIO16. Mount with sd begin; use FAT16/FAT32.
-- The SD card uses a separate root namespace through sd commands; it is not merged into LittleFS.
+- microSD: SPI SCK D5, MISO D6, MOSI D7, CS D0/GPIO16. Mount with mount sd /sd; use FAT16/FAT32.
+- SD paths under /sd are routed through the normal filesystem commands; other paths remain on LittleFS.
 
 See Documentation/Commands.md and SCRIPT-REFERENCE.md for examples.
 
