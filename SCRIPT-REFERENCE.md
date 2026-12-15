@@ -410,3 +410,36 @@ print ===========================
 ```
 
 Save this as `run install myapp` and paste the script!
+
+
+## OLED Display Commands
+
+The built-in SSD1306 driver targets 96x32 displays. On a D1 mini, the default pins are SDA D3/GPIO0 and SCL D2/GPIO4.
+
+```hx
+oled begin
+oled clear
+oled text 0 0 HarixOS
+oled text 0 12 OLED online
+oled line 0 24 95 24
+oled invert off
+```
+
+You can override the address and pins: `oled begin 0x3C 0 4`.
+
+Other commands: `oled status`, `oled pixel <x> <y>`, `oled line <x0> <y0> <x1> <y1>`, and `oled invert <on|off>`.
+
+## microSD Commands
+
+The D1 mini uses SPI: SCK D5, MISO D6, MOSI D7, and CS D0 by default. Use a FAT16/FAT32 card.
+
+```hx
+sd begin
+sd info
+sd ls /
+sd write /hello.txt Hello from HarixOS
+sd append /hello.txt More data
+sd cat /hello.txt
+```
+
+Additional commands: `sd rm <path>`; override chip select with `sd begin <gpio>`. SD paths are separate from LittleFS paths.
