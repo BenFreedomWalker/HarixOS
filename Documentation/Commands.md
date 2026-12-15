@@ -87,14 +87,17 @@ microSD storage (SPI)
 
 Use a FAT16/FAT32 card. On a D1 mini the default wiring is SCK D5/GPIO14, MISO D6/GPIO12, MOSI D7/GPIO13, CS D0/GPIO16. Power the module according to its voltage requirements.
 
+Mount the card into the normal filesystem namespace:
+
 ```text
-sd begin [cs_gpio]
-sd info
-sd ls [path]
-sd cat <path>
-sd write <path> <text>
-sd append <path> <text>
-sd rm <path>
+mount sd /sd
+ls /
+cd /sd
+mkdir /sd/docs
+write /sd/docs/hello.txt "Hello from HarixOS"
+cat /sd/docs/hello.txt
+cp /sd/docs/hello.txt /hello.txt
+umount /sd
 ```
 
-The SD card has its own `sd` commands; it is not merged into the LittleFS root filesystem. The default chip-select pin is D0/GPIO16.
+All regular filesystem commands (ls, cd, mkdir, touch, rm, cp, mv, cat, write, and append) work under the mount point. The default mount point is /sd; sd info reports mount status. Leave the mounted directory before unmounting. LittleFS remains the root filesystem and paths outside /sd continue to use LittleFS.
