@@ -43,6 +43,8 @@ Currently, HarixOS officially supports the **ESP8266** family. However, the arch
 - **Hardware control system** with GPIO management (`gpio ...`) including safe pin handling  
 - **WiFi management system** for scanning, connecting, and network configuration (`wifi ...`)  
 - **I2C bus tools** for peripheral communication and sensor integration  
+- **SSD1306 OLED support** (96x32) with text and primitive drawing commands  
+- **microSD storage** over SPI with FAT16/FAT32 file listing, reading and writing  
 
 ---
 
@@ -75,6 +77,7 @@ HarixOS uses a **controlled API layer** that apps interact with instead of raw h
 │ WiFi API              │
 │ System API            │
 │ File System API       │
+│ OLED / SD API         │
 └──────────┬──────────────┘
            │
 ┌──────────▼──────────────┐
@@ -132,6 +135,14 @@ HarixOS> run uninstall myapp
 ```
 
 ---
+## Hardware expansion (D1 mini)
+
+- OLED: SSD1306 96x32, SDA D3/GPIO0, SCL D2/GPIO4, address 0x3C. Initialize with oled begin.
+- microSD: SPI SCK D5, MISO D6, MOSI D7, CS D0/GPIO16. Mount with sd begin; use FAT16/FAT32.
+- The SD card uses a separate root namespace through sd commands; it is not merged into LittleFS.
+
+See Documentation/Commands.md and SCRIPT-REFERENCE.md for examples.
+
 ## [Getting Started](Documentation/Getting-Started.md)
 ---
 
