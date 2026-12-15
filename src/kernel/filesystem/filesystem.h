@@ -1,15 +1,17 @@
 #pragma once
-
 #include <Arduino.h>
 #include <FS.h>
 #include <LittleFS.h>
 
 namespace harixos {
-
 String normalizePath(const String &path);
 String resolvePath(const String &cwd, const String &input);
 String parentPath(const String &path);
 String fileName(const String &path);
+bool mountSdFilesystem(const String &mountPoint = "/sd", uint8_t chipSelect = 16);
+bool unmountSdFilesystem(const String &mountPoint = "/sd");
+bool isSdMounted();
+String sdMountPath();
 bool makeDirectory(const String &path);
 bool touch(const String &path);
 bool exists(const String &path);
@@ -20,5 +22,4 @@ bool copyFile(const String &sourcePath, const String &destinationPath);
 bool movePath(const String &sourcePath, const String &destinationPath);
 bool removePath(const String &path);
 void listDirectory(const String &path, Print &out, bool recursive = false, uint8_t depth = 0);
-
-}  // namespace harixos
+} // namespace harixos
