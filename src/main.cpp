@@ -1737,7 +1737,8 @@ void handleHelp(const TokenizedLine &cmd) {
     Serial.println(F("  schedule             Manage background tasks"));
     Serial.println(F("  update check         Check for system updates"));
     Serial.println(F("  oled ...             Control SSD1306 OLED display"));
-    Serial.println(F("  sd ...               Mount and access microSD card"));
+    Serial.println(F("  mount sd [/sd]       Mount microSD at a filesystem path"));
+    Serial.println(F("  umount [/sd]         Unmount microSD"));
     Serial.println();
     Serial.println(F("Filesystem:"));
     Serial.println(F("  pwd                  Print current directory"));
@@ -1751,7 +1752,7 @@ void handleHelp(const TokenizedLine &cmd) {
     Serial.println(F("  cat <path>           Print file contents"));
     Serial.println(F("  write <path> <txt>   Replace file contents"));
     Serial.println(F("  append <path> <txt>  Append to file"));
-    Serial.println(F("  fs ...               Filesystem (LittleFS) tools"));
+    Serial.println(F("  fs ...               Filesystem tools (LittleFS + mounted volumes)"));
     Serial.println();
     Serial.println(F("Hardware & networking:"));
     Serial.println(F("  gpio ...             GPIO control and listing"));
@@ -1818,8 +1819,8 @@ void handleHelp(const TokenizedLine &cmd) {
     Serial.println(F("  oled invert <on|off>"));
   } else if (topic == F("sd")) {
     Serial.println(F("microSD commands (SPI, default CS GPIO16/D0):"));
-    Serial.println(F("  sd begin [cs] | sd info | sd ls [path]"));
-    Serial.println(F("  sd cat <path> | sd write <path> <text> | sd append <path> <text> | sd rm <path>"));
+    Serial.println(F("  mount sd [/sd] | umount [/sd] | sd info"));
+    Serial.println(F("  Use ls/cat/write/append/cp/mv/rm with paths under /sd."));
     Serial.println(F("  D1 mini SPI: SCK D5, MISO D6, MOSI D7, CS D0"));
   } else if (topic == F("serve")) {
     Serial.println(F("Serve commands:"));
@@ -1929,6 +1930,18 @@ void executeCommand(const String &line) {
     handleCalc(cmd);
   } else if (command == F("oled")) {
     harixos::api::ApiResult result = harixos::api::PeripheralAPI::oled(cmd.count > 1 ? line.substring(line.indexOf(' ') + 1) : String(), Serial);
+    if (result.message.length()) Serial.println(result.message);
+  } else if (command == F("mount")) {
+    if (cmd.count < 2 || toLowerCopy(cmd.tokens[1]) != F("sd")) {
+      Serial.println(F("Usage: mount sd [/sd]"));
+    } else {
+      String mountPath = cmd.count > 2 ? cmd.tokens[2] : String("/sd");
+      harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd("mount " + mountPath, Serial);
+      if (result.message.length()) Serial.println(result.message);
+    }
+  } else if (command == F("umount") || command == F("unmount")) {
+    String mountPath = cmd.count > 1 ? cmd.tokens[1] : String("/sd");
+    harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd("umount " + mountPath, Serial);
     if (result.message.length()) Serial.println(result.message);
   } else if (command == F("sd")) {
     harixos::api::ApiResult result = harixos::api::PeripheralAPI::sd(cmd.count > 1 ? line.substring(line.indexOf(' ') + 1) : String(), Serial);
