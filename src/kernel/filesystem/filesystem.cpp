@@ -25,7 +25,7 @@ FS *filesystemForPath(const String &path, String &relative) {
   if (pathOnSd(p)) {
     relative = p.substring(sdMountPoint.length());
     if (relative.length() == 0) relative = "/";
-    return &SD;
+    return &SDFS;
   }
   relative = p;
   return &LittleFS;
