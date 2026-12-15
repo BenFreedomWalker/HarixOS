@@ -429,17 +429,18 @@ You can override the address and pins: `oled begin 0x3C 0 4`.
 
 Other commands: `oled status`, `oled pixel <x> <y>`, `oled line <x0> <y0> <x1> <y1>`, and `oled invert <on|off>`.
 
-## microSD Commands
+## Mounted microSD Storage
 
 The D1 mini uses SPI: SCK D5, MISO D6, MOSI D7, and CS D0 by default. Use a FAT16/FAT32 card.
 
 ```hx
-sd begin
-sd info
-sd ls /
-sd write /hello.txt Hello from HarixOS
-sd append /hello.txt More data
-sd cat /hello.txt
+mount sd /sd
+mkdir /sd/notes
+write /sd/notes/readme.txt Hello from HarixOS
+append /sd/notes/readme.txt " - stored on the card"
+cat /sd/notes/readme.txt
+ls /sd
+umount /sd
 ```
 
-Additional commands: `sd rm <path>`; override chip select with `sd begin <gpio>`. SD paths are separate from LittleFS paths.
+After mounting, use normal filesystem commands with paths under /sd. The same commands continue to use LittleFS outside the mount point. Default mount point: /sd; default chip select: GPIO16/D0.
