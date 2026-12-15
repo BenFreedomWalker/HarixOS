@@ -514,18 +514,18 @@ oled invert on
 
 The initialization command also accepts an address and GPIO overrides: oled begin 0x3C 0 4.
 
-### microSD (SPI)
+### microSD mounted filesystem (SPI)
 
 Default D1 mini wiring: SCK D5/GPIO14, MISO D6/GPIO12, MOSI D7/GPIO13, CS D0/GPIO16. Use a FAT16/FAT32 card.
 
 ```text
-sd begin
-sd info
-sd ls /
-sd write /hello.txt Hello
-sd append /hello.txt World
-sd cat /hello.txt
-sd rm /hello.txt
+mount sd /sd
+mkdir /sd/data
+write /sd/data/hello.txt Hello
+append /sd/data/hello.txt " from HarixOS"
+cat /sd/data/hello.txt
+ls /sd
+umount /sd
 ```
 
-SD storage is intentionally a separate namespace and does not redirect LittleFS operations.
+The SD card is mounted into the normal filesystem namespace. Standard file operations route paths below /sd to the card and all other paths to LittleFS. The mount point can be changed, for example mount sd /media. Change the shell working directory outside the mount before unmounting.
