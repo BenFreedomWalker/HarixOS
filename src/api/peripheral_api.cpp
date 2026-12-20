@@ -150,7 +150,7 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     String sx, sy;
     long x, y;
     if (!takeToken(args, sx) || !takeToken(args, sy) ||
-        !parseNumber(sx, 0, 127, x) || !parseNumber(sy, 0, 31, y))
+        !parseNumber(sx, 0, oledWidth - 1, x) || !parseNumber(sy, 0, oledHeight - 1, y))
       return ApiResult(API_INVALID_ARGUMENT, "Usage: oled pixel <x> <y> (limits depend on selected size)");
     display->drawPixel(static_cast<int16_t>(x), static_cast<int16_t>(y), SSD1306_WHITE);
     display->display();
