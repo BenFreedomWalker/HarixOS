@@ -17,6 +17,8 @@ constexpr uint8_t kDefaultSdCs = 16; // D0 on D1 mini
 Adafruit_SSD1306 *display = nullptr;
 uint8_t oledWidth = 128, oledHeight = 32;
 bool oledReady = false;
+bool oledMonitorEnabled = false;
+uint32_t oledMonitorLastUpdate = 0;
 uint8_t sdChipSelect = kDefaultSdCs;
 
 bool takeToken(String &input, String &token) {
@@ -59,6 +61,7 @@ void printOledHelp(Stream &output) {
   output.println(F("  oled line <x0> <y0> <x1> <y1>"));
   output.println(F("  oled invert <on|off>"));
   output.println(F("  oled status"));
+  output.println(F("  oled monitor [on|off]"));
 }
 
 }  // namespace
@@ -120,6 +123,21 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
                   static_cast<unsigned>(oledWidth), static_cast<unsigned>(oledHeight),
                   static_cast<unsigned>(address), static_cast<unsigned>(sda), static_cast<unsigned>(scl));
     return ApiResult(API_OK, "OLED initialized");
+  }
+
+  if (action == "monitor") {
+    args.toLowerCase();
+    if (args == "off" || args == "stop") {
+      oledMonitorEnabled = false;
+      if (oledReady) { display->clearDisplay(); display->display(); }
+      return ApiResult(API_OK, "OLED monitor stopped");
+    }
+    if (args.length() != 0 && args != "on")
+      return ApiResult(API_INVALID_ARGUMENT, "Usage: oled monitor [on|off]");
+    if (!oledReady) return oledUnavailable();
+    oledMonitorEnabled = true;
+    oledMonitorLastUpdate = 0;
+    return ApiResult(API_OK, "OLED live monitor started; use oled monitor off to stop");
   }
 
   if (action == "status") {
