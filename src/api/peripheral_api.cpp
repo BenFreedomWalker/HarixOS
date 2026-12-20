@@ -56,7 +56,6 @@ void printOledHelp(Stream &output) {
   output.println(F("  oled clear"));
   output.println(F("  oled text <x> <y> <text>"));
   output.println(F("  oled pixel <x> <y>"));
-  output.println(F("  oled line <x0> <y0> <x1> <y1>"));
   output.println(F("  oled invert <on|off>"));
   output.println(F("  oled status"));
 }
@@ -155,17 +154,6 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     display->drawPixel(static_cast<int16_t>(x), static_cast<int16_t>(y), SSD1306_WHITE);
     display->display();
     return ApiResult(API_OK, "OLED pixel drawn");
-  }
-  if (action == "line") {
-    String values[4];
-    long v[4];
-    for (uint8_t i = 0; i < 4; ++i) {
-      if (!takeToken(args, values[i]) || !parseNumber(values[i], 0, i % 2 == 0 ? oledWidth - 1 : oledHeight - 1, v[i]))
-        return ApiResult(API_INVALID_ARGUMENT, "Usage: oled line <x0> <y0> <x1> <y1>");
-    }
-    display->drawLine(v[0], v[1], v[2], v[3], SSD1306_WHITE);
-    display->display();
-    return ApiResult(API_OK, "OLED line drawn");
   }
   if (action == "invert") {
     args.toLowerCase();
