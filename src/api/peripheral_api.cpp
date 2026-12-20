@@ -9,7 +9,7 @@ namespace harixos {
 namespace api {
 namespace {
 
-constexpr uint8_t kOledWidth = 96;
+constexpr uint8_t kOledWidth = 128;
 constexpr uint8_t kOledHeight = 32;
 constexpr uint8_t kDefaultOledAddress = 0x3C;
 constexpr uint8_t kDefaultSda = 0;   // D3 on D1 mini
@@ -86,13 +86,13 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     display.println(F("HarixOS"));
     display.println(F("OLED ready"));
     display.display();
-    output.printf("SSD1306 ready: 96x32 at 0x%02X, SDA GPIO%u, SCL GPIO%u\r\n",
+    output.printf("SSD1306 ready: 128x32 at 0x%02X, SDA GPIO%u, SCL GPIO%u\r\n",
                   static_cast<unsigned>(address), static_cast<unsigned>(sda), static_cast<unsigned>(scl));
     return ApiResult(API_OK, "OLED initialized");
   }
 
   if (action == "status") {
-    output.printf("OLED: %s (96x32 SSD1306)\r\n", oledReady ? "ready" : "not initialized");
+    output.printf("OLED: %s (128x32 SSD1306)\r\n", oledReady ? "ready" : "not initialized");
     return ApiResult(API_OK, "OLED status displayed");
   }
   if (!oledReady) return oledUnavailable();
@@ -106,8 +106,8 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     String sx, sy;
     long x, y;
     if (!takeToken(args, sx) || !takeToken(args, sy) ||
-        !parseNumber(sx, 0, 95, x) || !parseNumber(sy, 0, 31, y) || args.length() == 0)
-      return ApiResult(API_INVALID_ARGUMENT, "Usage: oled text <x 0-95> <y 0-31> <text>");
+        !parseNumber(sx, 0, 127, x) || !parseNumber(sy, 0, 31, y) || args.length() == 0)
+      return ApiResult(API_INVALID_ARGUMENT, "Usage: oled text <x 0-127> <y 0-31> <text>");
     display.setCursor(static_cast<int16_t>(x), static_cast<int16_t>(y));
     display.print(args);
     display.display();
@@ -117,8 +117,8 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     String sx, sy;
     long x, y;
     if (!takeToken(args, sx) || !takeToken(args, sy) ||
-        !parseNumber(sx, 0, 95, x) || !parseNumber(sy, 0, 31, y))
-      return ApiResult(API_INVALID_ARGUMENT, "Usage: oled pixel <x> <y>");
+        !parseNumber(sx, 0, 127, x) || !parseNumber(sy, 0, 31, y))
+      return ApiResult(API_INVALID_ARGUMENT, "Usage: oled pixel <x 0-127> <y 0-31>");
     display.drawPixel(static_cast<int16_t>(x), static_cast<int16_t>(y), SSD1306_WHITE);
     display.display();
     return ApiResult(API_OK, "OLED pixel drawn");
@@ -127,7 +127,7 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
     String values[4];
     long v[4];
     for (uint8_t i = 0; i < 4; ++i) {
-      if (!takeToken(args, values[i]) || !parseNumber(values[i], 0, i % 2 == 0 ? 95 : 31, v[i]))
+      if (!takeToken(args, values[i]) || !parseNumber(values[i], 0, i % 2 == 0 ? 127 : 31, v[i]))
         return ApiResult(API_INVALID_ARGUMENT, "Usage: oled line <x0> <y0> <x1> <y1>");
     }
     display.drawLine(v[0], v[1], v[2], v[3], SSD1306_WHITE);
