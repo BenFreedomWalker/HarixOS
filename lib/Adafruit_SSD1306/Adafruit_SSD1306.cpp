@@ -620,6 +620,29 @@ bool Adafruit_SSD1306::begin(uint8_t vcs, uint8_t addr, bool reset,
 
   TRANSACTION_END
 
+  // Clear all 128 controller RAM columns, including columns outside this
+  // 96-pixel panel's drawing window. This removes stale pixels left behind
+  // when the panel's column offset is calibrated.
+  TRANSACTION_START
+  static const uint8_t PROGMEM clearRam[] = {
+      SSD1306_PAGEADDR, 0, 3,
+      SSD1306_COLUMNADDR, 0, 127};
+  ssd1306_commandList(clearRam, sizeof(clearRam));
+  if (wire) {
+    for (uint8_t page = 0; page < 4; ++page) {
+      wire->beginTransmission(i2caddr);
+      WIRE_WRITE((uint8_t)0x40);
+      for (uint8_t col = 0; col < 128; ++col)
+        WIRE_WRITE((uint8_t)0x00);
+      wire->endTransmission();
+    }
+  } else {
+    SSD1306_MODE_DATA
+    for (uint16_t i = 0; i < 512; ++i)
+      SPIwrite(0x00);
+  }
+  TRANSACTION_END
+
   return true; // Success
 }
 
