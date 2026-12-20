@@ -998,9 +998,9 @@ void Adafruit_SSD1306::display(void) {
       SSD1306_PAGEADDR,
       0,                      // Page start address
       0xFF,                   // Page end (not really, but works here)
-      SSD1306_COLUMNADDR, 16}; // 96x32 module uses RAM columns 16-111
+      SSD1306_COLUMNADDR, 20}; // 96x32 module calibration: RAM columns 20-115
   ssd1306_commandList(dlist1, sizeof(dlist1));
-  ssd1306_command1(WIDTH - 1 + 16); // Column end address
+  ssd1306_command1(WIDTH - 1 + 20); // Column end address
 
 #if defined(ESP8266)
   // ESP8266 needs a periodic yield() call to avoid watchdog reset.
