@@ -2121,6 +2121,7 @@ void setup() {
 
 void loop() {
   handleSerialInput();
+  harixos::api::PeripheralAPI::update();
   if (httpServerRunning && httpServer) {
     httpServer->handleClient();
   }
