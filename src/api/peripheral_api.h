@@ -10,6 +10,7 @@ namespace api {
 class PeripheralAPI {
 public:
   static ApiResult oled(const String &args, Stream &output);
+  static void update();
   static ApiResult sd(const String &args, Stream &output);
 };
 
