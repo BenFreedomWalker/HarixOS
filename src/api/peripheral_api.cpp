@@ -195,6 +195,35 @@ ApiResult PeripheralAPI::oled(const String &rawArgs, Stream &output) {
   return ApiResult(API_INVALID_ARGUMENT, "Unknown OLED action");
 }
 
+void PeripheralAPI::update() {
+  if (!oledMonitorEnabled || !oledReady || !display) return;
+  const uint32_t now = millis();
+  if (static_cast<uint32_t>(now - oledMonitorLastUpdate) < 1000) return;
+  oledMonitorLastUpdate = now;
+
+  const uint32_t uptime = now / 1000;
+  char uptimeText[16];
+  snprintf(uptimeText, sizeof(uptimeText), "%02lu:%02lu:%02lu",
+           static_cast<unsigned long>(uptime / 3600),
+           static_cast<unsigned long>((uptime / 60) % 60),
+           static_cast<unsigned long>(uptime % 60));
+
+  display->clearDisplay();
+  display->setTextSize(1);
+  display->setTextColor(SSD1306_WHITE);
+  display->setTextWrap(false);
+  display->setCursor(0, 0);
+  display->print(F("HarixOS  LIVE"));
+  display->setCursor(0, 8);
+  display->printf("CPU: %u MHz", static_cast<unsigned>(ESP.getCpuFreqMHz()));
+  display->setCursor(0, 16);
+  display->printf("RAM: %lu B", static_cast<unsigned long>(ESP.getFreeHeap()));
+  display->setCursor(0, 24);
+  display->print(F("UP: "));
+  display->print(uptimeText);
+  display->display();
+}
+
 ApiResult PeripheralAPI::sd(const String &rawArgs, Stream &output) {
   String args = rawArgs;
   String action;
